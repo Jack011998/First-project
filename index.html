@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Expense Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>💰 Advanced Expense Tracker</h1>
+            <div class="balance-display">
+                <div class="balance-card">
+                    <span class="label">Total Expenses</span>
+                    <span class="amount" id="totalExpense">₹0</span>
+                </div>
+                <div class="balance-card budget">
+                    <span class="label">Remaining Budget</span>
+                    <span class="amount" id="remainingBudget">₹0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="left-panel">
+                <!-- Budget Section -->
+                <section class="section budget-section">
+                    <h2>Budget Settings</h2>
+                    <div class="form-group">
+                        <label for="monthlyBudget">Monthly Budget (₹)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="monthlyBudget" placeholder="Enter monthly budget" min="0">
+                            <button class="btn btn-primary" onclick="setBudget()">Set Budget</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Add Expense Section -->
+                <section class="section add-expense-section">
+                    <h2>Add New Expense</h2>
+                    <form id="expenseForm" onsubmit="addExpense(event)">
+                        <div class="form-group">
+                            <label for="expenseDate">Date</label>
+                            <input type="date" id="expenseDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expenseCategory">Category</label>
+                            <select id="expenseCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Food">🍔 Food & Dining</option>
+                                <option value="Transport">🚗 Transport</option>
+                                <option value="Utilities">💡 Utilities</option>
+                                <option value="Entertainment">🎮 Entertainment</option>
+                                <option value="Shopping">🛍️ Shopping</option>
+                                <option value="Healthcare">🏥 Healthcare</option>
+                                <option value="Education">📚 Education</option>
+                                <option value="Other">📌 Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expenseDescription">Description</label>
+                            <input type="text" id="expenseDescription" placeholder="Enter description" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expenseAmount">Amount (₹)</label>
+                            <input type="number" id="expenseAmount" placeholder="Enter amount" min="0" step="0.01" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-success">Add Expense</button>
+                    </form>
+                </section>
+
+                <!-- Filter Section -->
+                <section class="section filter-section">
+                    <h2>Filters</h2>
+                    <div class="form-group">
+                        <label for="filterCategory">Filter by Category</label>
+                        <select id="filterCategory" onchange="filterExpenses()">
+                            <option value="">All Categories</option>
+                            <option value="Food">🍔 Food & Dining</option>
+                            <option value="Transport">🚗 Transport</option>
+                            <option value="Utilities">💡 Utilities</option>
+                            <option value="Entertainment">🎮 Entertainment</option>
+                            <option value="Shopping">🛍️ Shopping</option>
+                            <option value="Healthcare">🏥 Healthcare</option>
+                            <option value="Education">📚 Education</option>
+                            <option value="Other">📌 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filterMonth">Filter by Month</label>
+                        <input type="month" id="filterMonth" onchange="filterExpenses()">
+                    </div>
+                    <button class="btn btn-secondary" onclick="resetFilters()">Reset Filters</button>
+                </section>
+            </div>
+
+            <div class="right-panel">
+                <!-- Charts Section -->
+                <section class="section charts-section">
+                    <h2>Expense Analytics</h2>
+                    <div class="chart-tabs">
+                        <button class="tab-btn active" onclick="switchChart('pie')">📊 Pie Chart</button>
+                        <button class="tab-btn" onclick="switchChart('bar')">📈 Bar Chart</button>
+                        <button class="tab-btn" onclick="switchChart('line')">📉 Line Chart</button>
+                    </div>
+                    <div class="charts-container">
+                        <canvas id="pieChart"></canvas>
+                        <canvas id="barChart" style="display: none;"></canvas>
+                        <canvas id="lineChart" style="display: none;"></canvas>
+                    </div>
+                </section>
+
+                <!-- Recent Expenses Section -->
+                <section class="section expenses-section">
+                    <h2>Recent Expenses</h2>
+                    <div class="expenses-list" id="expensesList">
+                        <p class="empty-state">No expenses added yet</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Expenses Table Section -->
+        <section class="section expenses-table-section">
+            <h2>Detailed Expenses</h2>
+            <div class="table-wrapper">
+                <table class="expenses-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expensesTableBody">
+                        <tr>
+                            <td colspan="5" class="empty-state">No expenses to display</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Export Section -->
+        <section class="section export-section">
+            <h2>Export & Actions</h2>
+            <div class="button-group">
+                <button class="btn btn-info" onclick="exportToCSV()">📥 Export to CSV</button>
+                <button class="btn btn-warning" onclick="downloadReport()">📄 Download Report</button>
+                <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Edit Expense</h2>
+            <form id="editForm" onsubmit="saveEditedExpense(event)">
+                <div class="form-group">
+                    <label for="editDate">Date</label>
+                    <input type="date" id="editDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="editCategory">Category</label>
+                    <select id="editCategory" required>
+                        <option value="Food">🍔 Food & Dining</option>
+                        <option value="Transport">🚗 Transport</option>
+                        <option value="Utilities">💡 Utilities</option>
+                        <option value="Entertainment">🎮 Entertainment</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                        <option value="Healthcare">🏥 Healthcare</option>
+                        <option value="Education">📚 Education</option>
+                        <option value="Other">📌 Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editDescription">Description</label>
+                    <input type="text" id="editDescription" required>
+                </div>
+                <div class="form-group">
+                    <label for="editAmount">Amount (₹)</label>
+                    <input type="number" id="editAmount" min="0" step="0.01" required>
+                </div>
+                <button type="submit" class="btn btn-success">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
